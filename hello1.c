@@ -28,7 +28,7 @@
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-
+#define DEBUG
 
 #include <linux/module.h>
 #include <linux/init.h>
@@ -78,21 +78,20 @@ static void __exit hello1_exit(void)
 {
 	struct print_time *pt, *tmp;
 
-	if (list_empty(&print_times)) {
-		pr_warn("hello1: No print operations recorded\n");
-		return;
-	}
+	pr_debug("hello1: Print duration statistics:\n");
 
-	pr_info("hello1: Print duration statistics:\n");
 	list_for_each_entry_safe(pt, tmp, &print_times, list) {
-		pr_info("hello1: Print took %lld ns\n", pt->duration_ns);
+		pr_debug("hello1: Print took %lld ns\n", pt->duration_ns);
 		list_del(&pt->list);
 		kfree(pt);
 	}
 
+	pr_debug("hello1: List cleanup completed\n");
+
 	pr_info("hello1: Module unloaded\n");
 }
-EXPORT_SYMBOL(print_times);
 
 module_init(hello1_init);
 module_exit(hello1_exit);
+
+EXPORT_SYMBOL(print_times);
